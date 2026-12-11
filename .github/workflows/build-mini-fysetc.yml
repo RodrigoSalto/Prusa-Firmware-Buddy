@@ -25,6 +25,11 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Install gettext for the Spanish catalog
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes gettext
+
       - name: Build the MINI EN/ES bootloader package
         run: >-
           python utils/build.py --preset mini-en-es --build-type release
