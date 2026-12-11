@@ -9,19 +9,21 @@ El único cambio en el código del firmware está en [`src/gui/display_hw_checks
 | Componente | Configuración |
 | --- | --- |
 | Bondtech Dual Drive | **415 pasos/mm** y dirección **Wrong**, guardados en la EEPROM con el menú experimental. Se conserva el campo de configuración de Prusa `Axis Steps Per Unit E0`, cuyo signo almacena la dirección. |
-| Phaetus Dragon HF | Usa el control térmico de la MINI y su tabla de termistor original. El Heater Test queda pendiente de resolver en el equipo. |
+| Phaetus Dragon HF | Usa el cartucho y el termistor originales de la MINI. El montaje alcanza 122–124 °C al finalizar el Heater Test de la boquilla. |
 | SuperPINDA | Se conserva el ajuste físico que resolvió la colisión con la cama. La primera capa está calibrada. |
 | Ejes, Mesh Bed Leveling e Input Shaper | Configuración de fábrica de 8.0.3. Selecciona el perfil MINI con Input Shaper en PrusaSlicer. [Guía de perfiles](https://help.prusa3d.com/es/article/input-shaper-mk4-s-mk3-9-s-mk3-5-s-xl-mini-_451816) |
 
-### Heater Test a 120–122 °C
+### Heater Test del Dragon HF a 122–124 °C
 
-La MINI usa la prueba `M1987` en 8.0.3. La configuración de la boquilla fija una consigna de **290 °C** para calentar a plena potencia durante la prueba. Al alcanzar **40 °C**, empieza una ventana de **42 s**. La lectura al final debe quedar entre **130 y 190 °C**. Si los 120–122 °C corresponden a esa lectura, explican el resultado fallido y el apagado del calentador. Los límites y la duración ya eran los mismos en 6.0.4. Si aparece antes una pantalla roja con código térmico, conserva el código y el tiempo transcurrido, porque ese caso puede corresponder a una protección independiente. [Parámetros MINI](src/common/selftest/selftest_MINI.cpp) · [Ejecución de la prueba](src/common/selftest/heaters_selftest.cpp)
+Con el Dragon HF, la funda de silicona y el cartucho de **24 V / 40 W** y termistor originales de la MINI, la impresora mostró una **X en la boquilla** a **122–124 °C** y empezó a enfriar. Con esos mismos componentes en el hotend original, la prueba pasó. Según la comprobación en la impresora, la lectura era correcta y el Dragon tardaba más en calentarse. Queda por cuantificar cuánto aportan la masa térmica del conjunto y las pérdidas de calor de ese montaje. [Cartucho original](https://www.prusa3d.com/product/hotend-heater-cartridge-24v-40w-mini/) · [Manual del Dragon HF](https://github.com/Phaetus/Dragon-HF/blob/main/Instructions%20Sheet/Dragon%20HF%20instruction%20sheet.pdf)
 
-La causa física queda pendiente de confirmar con el registro y el equipo. Mantén apagada, desconectada y fría la impresora al revisar el asiento y la sujeción del cartucho y del termistor, los conectores de la Buddy y la compatibilidad del cartucho con los **24 V** de la MINI. Confirma el modelo del termistor frente a la tabla original `TEMP_SENSOR_0 = 5` (Semitec). Sustituye el soporte de PETG por uno adecuado al montaje y su temperatura antes de volver a calentar. Con el montaje verificado, registra temperatura y tiempo desde 40 °C, y guarda el código o mensaje exacto si vuelve a fallar. Si el firmware genera archivos de Selftest en un USB FAT32, consérvalos y elimina el número de serie antes de compartirlos. Completa el Heater Test antes de volver a imprimir. [Diagnóstico de Prusa](https://help.prusa3d.com/es/article/fallo-selftest-mini-mini_112055) · [Especificaciones del Dragon HF](https://www.phaetus.com/products/dragon-hotend-hf)
+La MINI usa la prueba `M1987` en 8.0.3. Al alcanzar **40 °C**, empieza una ventana de **42 s** con el cartucho a plena potencia. La lectura al final debe quedar entre **130 y 190 °C**. El resultado del Dragon quedó **6–8 °C** por debajo del mínimo. Al cerrar la prueba, el firmware desactiva el calentador y empieza el enfriamiento. Los límites y la duración ya eran los mismos en 6.0.4. Una pantalla roja con código térmico requiere seguir el diagnóstico del código que aparezca. [Parámetros MINI](src/common/selftest/selftest_MINI.cpp) · [Ejecución de la prueba](src/common/selftest/heaters_selftest.cpp) · [Diagnóstico de Prusa](https://help.prusa3d.com/es/article/fallo-selftest-mini-mini_112055)
+
+El soporte de PETG requiere sustituirse por uno adecuado al montaje y su temperatura antes de volver a calentar. Completa el Heater Test antes de volver a imprimir.
 
 ## Validaciones del firmware
 
-Pasaron las 864 pruebas unitarias de Prusa en Ubuntu x86-64. Una prueba aislada de los dos bucles de la interfaz simuló cuatro respuestas SPI inválidas. La base intentó reiniciar el panel cuatro veces por bucle y la rama personalizada registró cero lecturas y cero reinicios. Queda por verificar el panel FYSETC y el Heater Test del Dragon HF en la impresora.
+Pasaron las 864 pruebas unitarias de Prusa en Ubuntu x86-64. Una prueba aislada de los dos bucles de la interfaz simuló cuatro respuestas SPI inválidas. La base intentó reiniciar el panel cuatro veces por bucle y la rama personalizada registró cero lecturas y cero reinicios. En la impresora, el panel FYSETC dejó de parpadear. El Heater Test del Dragon HF sigue fallando en el punto descrito arriba.
 
 ## Descarga y verificación
 
