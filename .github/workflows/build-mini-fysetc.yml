@@ -1,0 +1,55 @@
+name: Build MINI FYSETC firmware
+
+on:
+  push:
+    branches:
+      - custom/mini-fysetc-dragon
+    paths-ignore:
+      - README.md
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.12'
+
+      - name: Build the MINI EN/ES bootloader package
+        run: >-
+          python utils/build.py --preset mini-en-es --build-type release
+          --bootloader yes --final
+
+      - name: Verify the BBF and write its SHA-256
+        shell: bash
+        run: |
+          shopt -s nullglob
+          packages=(build/products/mini-en-es_release_boot_*.bbf)
+          if (( ${#packages[@]} != 1 )); then
+            echo "Expected exactly one MINI EN/ES BBF, found ${#packages[@]}" >&2
+            exit 1
+          fi
+          test -s "${packages[0]}"
+          mkdir -p artifact
+          cp "${packages[0]}" artifact/mini-en-es-fysetc-dragon.bbf
+          cd artifact
+          sha256sum mini-en-es-fysetc-dragon.bbf | tee SHA256SUMS
+          sha256sum --check SHA256SUMS
+
+      - name: Upload the BBF and checksum
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: mini-en-es-fysetc-dragon
+          path: artifact/
+          if-no-files-found: error
+          retention-days: 90
