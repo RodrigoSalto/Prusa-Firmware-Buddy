@@ -23,7 +23,7 @@ El soporte de PETG requiere sustituirse por uno adecuado al montaje y su tempera
 
 ## Validaciones del firmware
 
-En la compilación inicial pasaron las 864 pruebas unitarias de Prusa en Ubuntu x86-64. Una prueba aislada de los dos bucles de la interfaz simuló cuatro respuestas SPI inválidas. La base intentó reiniciar el panel cuatro veces por bucle y la rama personalizada registró cero lecturas y cero reinicios. En la impresora, el panel FYSETC dejó de parpadear. La ventana de 50 s queda pendiente de verificar en el Dragon HF instalado.
+Pasaron las 864 pruebas unitarias de Prusa en Ubuntu x86-64 con la ventana de 50 s. Una prueba aislada de los dos bucles de la interfaz simuló cuatro respuestas SPI inválidas. La base intentó reiniciar el panel cuatro veces por bucle y la rama personalizada registró cero lecturas y cero reinicios. En la impresora, el panel FYSETC dejó de parpadear. El BBF de la rama contiene una ventana de 50 s y un rango de 130 a 190 °C para la boquilla, y una ventana de 60 s para la cama. Queda pendiente el Heater Test en el Dragon HF instalado.
 
 ## Descarga y verificación
 
@@ -33,11 +33,13 @@ Descarga el artefacto **mini-en-es-fysetc-dragon** de una ejecución correcta de
 shasum -a 256 -c SHA256SUMS
 ```
 
-La compilación inicial verificada es **8.0.3+17113**. [Commit de compilación](https://github.com/RodrigoSalto/Prusa-Firmware-Buddy/commit/b4fea5200901c2df67787f91d5a2094577838717) · [Ejecución exitosa](https://github.com/RodrigoSalto/Prusa-Firmware-Buddy/actions/runs/48840854349) · [Artefacto ZIP](https://github.com/RodrigoSalto/Prusa-Firmware-Buddy/actions/runs/48840854349/artifacts/16553737967)
+La compilación con la ventana de **50 s** es **8.0.3+17116**. [Commit de compilación](https://github.com/RodrigoSalto/Prusa-Firmware-Buddy/commit/8767e735595c225814d0471b840c46256d41fd11) · [Ejecución exitosa](https://github.com/RodrigoSalto/Prusa-Firmware-Buddy/actions/runs/48853581229) · [Artefacto ZIP](https://github.com/RodrigoSalto/Prusa-Firmware-Buddy/actions/runs/48853581229/artifacts/16560396592)
 
 SHA-256 de `mini-en-es-fysetc-dragon.bbf`
 
-`4af50a6ffb8edbeb511b3e72aee396726d8248119bc072d487bd900c14fdaf47`
+`d98ccd92452b21290bb5bfca0aba893eb7b4bfb6e50402827aab2f58d0ffb1f0`
+
+La compilación anterior, **8.0.3+17113**, usa la ventana de **42 s**. [Artefacto anterior y su checksum](https://github.com/RodrigoSalto/Prusa-Firmware-Buddy/actions/runs/48840854349/artifacts/16553737967)
 
 ## Compilación local
 
